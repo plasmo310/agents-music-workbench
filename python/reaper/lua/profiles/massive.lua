@@ -1,7 +1,7 @@
 -- Native Instruments MASSIVE 用の音源プロファイル（MASSIVE X ではありません）。
 -- 同じフレーズの役割に合わせ、リード・プラック・ベース・パッド・ノイズ打楽器を個別に設計する。
 -- パラメーター名・選択肢は MASSIVE 1.5 を REAPER 上で確認したもの。
-local NOISE_DRUM = { snare = true, hat = true, clap = true, noise = true }
+local NOISE_DRUM = { snare = true, hat = true, clap = true, noise = true, ohat = true, crash = true, ride = true, rim = true }
 
 return {
   label = 'MASSIVE',
@@ -20,15 +20,15 @@ return {
     p.set('OSC1-AMP', 0.75); p.set('OSC2-AMP', 0); p.set('OSC3-AMP', 0); p.set('NOISE-AMP', 0)
 
     local wavetable = 'Squ-Sw I'
-    if bass or v == 'kick' or v == 'tom' or v == 'triangle' or v == 'chipflute' or v == 'flute' then wavetable = 'Sin-Tri' end
+    if bass or v == 'kick' or v == 'chipkick' or v == 'gbwave' or v == 'tom' or v == 'triangle' or v == 'chipflute' or v == 'flute' then wavetable = 'Sin-Tri' end
     if v == 'chipbell' or v == 'bell' or v == 'glass' or v == 'vibes' then wavetable = 'Additiv I' end
     if arp or v == 'chippluck' or v == 'pluck' or v == 'guitar' or v == 'marimba' then wavetable = 'Woody' end
-    if v == 'fm' or v == 'ep' then wavetable = 'Sinarm I' end
+    if v == 'fm' or v == 'ep' or v == 'fmbrass' or v == 'fmlead' then wavetable = 'Sinarm I' end
     p.option('OSC1-WAVETABLE', wavetable)
     p.set('OSC1-POSITION', bass and 0.12 or arp and 0.28 or wavetable == 'Additiv I' and 0.19 or 0.38)
     p.set('OSC1-FLT.ROUTING', 0)
     p.set('FILTER-1/2-CROSSFADE', 0)
-    p.option('FILTER1-TYPE', v == 'hat' and 'Highpass 2' or 'Lowpass 4')
+    p.option('FILTER1-TYPE', (v == 'hat' or v == 'ohat' or v == 'crash' or v == 'ride') and 'Highpass 2' or 'Lowpass 4')
     p.set('FILTER1-CUT/PRM.1', v == 'hat' and 0.62 or bass and 0.43 or arp and 0.64 or pad and 0.55 or 0.7)
     p.set('FILTER1-RES/PRM.3', bass and 0.12 or 0.06)
     if drum and NOISE_DRUM[v] then
@@ -39,7 +39,7 @@ return {
     end
     -- ENVELOPE4 がアンプエンベロープ
     p.set('ENVELOPE4-ATT.TME', pad and 0.24 or 0.005)
-    p.set('ENVELOPE4-DEC.TME', drum and (v == 'hat' and 0.09 or 0.19) or arp and 0.28 or 0.36)
+    p.set('ENVELOPE4-DEC.TME', drum and (v == 'crash' and 0.5 or (v == 'ride' or v == 'ohat') and 0.3 or v == 'hat' and 0.09 or 0.19) or arp and 0.28 or 0.36)
     p.set('ENVELOPE4-DEC.LEV', drum and 0 or arp and 0.12 or bass and 0.65 or pad and 0.7 or 0.45)
     p.set('ENVELOPE4-SUST.LEV', drum and 0 or arp and 0.12 or bass and 0.65 or pad and 0.7 or 0.45)
     p.set('ENVELOPE4-REL. TME', drum and 0.025 or arp and 0.055 or pad and 0.2 or 0.085)

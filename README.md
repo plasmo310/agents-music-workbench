@@ -84,6 +84,9 @@ data/library/index.html   ← open directly in a browser (no server needed)
 
 <img src="docs/readme/04_manual_tab.png" width="600" style="max-width: 100%; height: auto;" alt="Batch tabs in the sound catalog">
 
+**To listen on your phone and share ★ marks**, run `python python/cli.py serve` and open http://127.0.0.1:6020/ instead of the file. The page is the same; ★ marks are stored in `data/reviews/favorites.json`, and lists are saved without picking a folder (tracks in `latest.json` are starred on first run).
+Add `--remote` to open it from your own Tailscale devices over HTTPS (port 8445). Press Ctrl+C to stop.
+
 - Press **"☆ Add to list"** on tracks you like. ★ marks are shared across all batches and stored in the browser.
   - Tracks labeled "no note data" are audio-only material and can't become REAPER projects (audition and WAV download only).
 
@@ -147,7 +150,10 @@ python python/cli.py project all                    # Generate with the default 
 | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
 | `python python/cli.py new-batch <name> [--example]`                               | Create a composition batch template                                                  |
 | `python python/cli.py render <batch-id> [--force]`                                | Export WAV, MIDI, and list data, and update the catalog                              |
+| `python python/cli.py check <batch ID>` | Find similar melodies, reused drum patterns and long quiet gaps |
 | `python python/cli.py catalog`                                                    | Rebuild the catalog (`data/library/index.html`)                                      |
+| `python python/cli.py serve [--remote]` | Serve the catalog and share ★ marks between devices |
+| `python python/cli.py favorites [--batch ID] [--json]` | Show starred tracks and trends |
 | `python python/cli.py project-list [--file PATH]`                                 | Show the latest project generation list                                              |
 | `python python/cli.py project all [--profiles ...] [--name NAME] [--stage pilot]` | Generate REAPER projects from the list                                               |
 | `python python/cli.py project build [<job-id>] [--force]`                         | Resume / continue generation (already-built tracks are skipped)                      |

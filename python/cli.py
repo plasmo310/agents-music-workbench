@@ -74,6 +74,34 @@ def cmd_catalog(args):
     print(f"カタログ更新: {settings.rel(catalog.build())}")
 
 
+def cmd_check(args):
+    """Handle the ``check`` command."""
+    from music import review
+
+    review.report(review.check(args.batch))
+
+
+def cmd_serve(args):
+    """Handle the ``serve`` command."""
+    from catalog.server import serve
+
+    serve(args.port, args.remote)
+
+
+def cmd_favorites(args):
+    """Handle the ``favorites`` command."""
+    import json
+
+    from catalog import build
+    from catalog.favorites import FavoriteStore, report, summary
+
+    result = summary(build.data(), FavoriteStore(), args.batch)
+    if args.json:
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+    else:
+        report(result)
+
+
 def cmd_project_list(args):
     """Handle the ``project-list`` command.
 
@@ -187,6 +215,20 @@ def main(argv=None):
         "catalog", help="試聴カタログ data/library/index.html を作り直す"
     )
     s.set_defaults(func=cmd_catalog)
+
+    s = sub.add_parser("check", help="似た旋律・ドラムの使い回し・音の谷を調べる")
+    s.add_argument("batch", help="バッチID")
+    s.set_defaults(func=cmd_check)
+
+    s = sub.add_parser("serve", help="試聴カタログをサーバーで開く（★を共有）")
+    s.add_argument("--port", type=int, default=6020)
+    s.add_argument("--remote", action="store_true", help="Tailscale HTTPS 8445 で共有する")
+    s.set_defaults(func=cmd_serve)
+
+    s = sub.add_parser("favorites", help="★を付けた曲と傾向を表示する")
+    s.add_argument("--batch")
+    s.add_argument("--json", action="store_true")
+    s.set_defaults(func=cmd_favorites)
 
     s = sub.add_parser(
         "project-list", help="最新のプロジェクト生成リストを表示する"

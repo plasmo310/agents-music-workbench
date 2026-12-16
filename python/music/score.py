@@ -65,11 +65,23 @@ VOICES = {
     "tom",
     "clap",
     "noise",
+    # 追加の音色（チップチューン・FM音源・疾走曲向け）
+    "pwm",
+    "gbwave",
+    "supersaw",
+    "fmbass",
+    "fmbrass",
+    "fmlead",
+    "chipkick",
+    "ohat",
+    "crash",
+    "ride",
+    "rim",
 }
 
 # パート名から役割を推定する。役割はミックスの既定値とREAPER音源プロファイルの音作りに使う。
 ROLE_PATTERNS = [
-    ("drum", r"kick|snare|hat|tom|clap|noise|perc|drum|cymbal|shaker"),
+    ("drum", r"kick|snare|hat|tom|clap|noise|perc|drum|cymbal|shaker|crash|\bride|\brim"),
     ("bass", r"bass"),
     ("pad", r"harmony|pad|chord|string|comp"),
     ("arp", r"arp"),
@@ -91,6 +103,16 @@ DEFAULT_DRUM_MIX_DB = {
     "clap": -9.0,
     "tom": -6.0,
     "noise": -12.0,
+    "crash": -13.0,
+    "ride": -18.0,
+    "rim": -12.0,
+}
+
+# プレビュー専用の効果（Cue.fx）。MIDI と REAPER 版には影響しない。
+FX_OPTIONS = {
+    "vibrato": {"parts", "depth", "rate", "delay"},
+    "echo": {"parts", "beats", "gain", "repeats"},
+    "pump": {"parts", "depth", "beats"},
 }
 
 ID_PATTERN = re.compile(r"^[a-z0-9][a-z0-9_\-]*$")
@@ -214,6 +236,7 @@ class Cue:
         tags: Optional searchable catalog tags.
         mix: Per-part mix level in decibels.
         roles: Per-part arrangement-role overrides.
+        fx: Optional preview effects: ``vibrato``, ``echo`` and ``pump``.
     """
 
     id: str
@@ -231,6 +254,7 @@ class Cue:
     tags: list[str] = field(default_factory=list)
     mix: dict[str, float] = field(default_factory=dict)
     roles: dict[str, str] = field(default_factory=dict)
+    fx: dict[str, dict] = field(default_factory=dict)
 
     # ---- 時間の換算 -------------------------------------------------------
     @property
@@ -382,6 +406,7 @@ class Cue:
                 raise ScoreError(
                     f"{where} 未知の役割 {role!r}（{', '.join(ROLES)}）"
                 )
+        self._validate_fx()
         length = self.length_beats
         for i, n in enumerate(self.notes):
             at = f"{where} notes[{i}] ({n.part})"
@@ -411,6 +436,24 @@ class Cue:
                 )
             n.pitch, n.vel = int(n.pitch), int(n.vel)
         return self._trim_overlaps()
+
+    def _validate_fx(self) -> None:
+        """効果の書き間違いが黙って無視されないよう、名前・パート・設定を確かめる。"""
+        for name, options in self.fx.items():
+            if name not in FX_OPTIONS:
+                raise ScoreError(
+                    f"[{self.id}] 未知の fx {name!r}（{', '.join(FX_OPTIONS)}）"
+                )
+            unknown = set(options) - FX_OPTIONS[name]
+            if unknown:
+                raise ScoreError(
+                    f"[{self.id}] fx.{name} に未知の設定があります: {sorted(unknown)}"
+                )
+            missing = set(options.get("parts", [])) - set(self.parts)
+            if missing:
+                raise ScoreError(
+                    f"[{self.id}] fx.{name} のパートがありません: {sorted(missing)}"
+                )
 
     def _trim_overlaps(self) -> list[str]:
         """同じパート・同じ音高で重なる音符は、MIDIで区別できないため前の音符を短くする。"""
@@ -454,6 +497,7 @@ class Cue:
             "length_beats": self.length_beats,
             "duration": self.duration,
             "loop": self.loop,
+            "fx": self.fx,
             "parts": [
                 {
                     "name": p,
@@ -497,6 +541,7 @@ def cue_from_dict(d: dict) -> Cue:
         tags=list(d.get("tags", [])),
         mix={p["name"]: p["mix_db"] for p in parts},
         roles={p["name"]: p["role"] for p in parts},
+        fx=d.get("fx") or {},
     )
 
 

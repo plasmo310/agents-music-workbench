@@ -529,6 +529,14 @@
         color: var(--warn);
       }
       @media (max-width: 700px) {
+        /* 狭い画面では固定せず、曲の一覧を広く見せる */
+        .tabs,
+        .bar {
+          position: static;
+        }
+        body {
+          padding-bottom: 0;
+        }
         .wrap {
           padding: 0 14px;
         }
@@ -627,15 +635,49 @@
         for (const c of b.cues)
           cueIndex.set(c.key, { ...c, batchTitle: b.title });
 
-      let fav = new Set();
-      try {
-        fav = new Set(JSON.parse(localStorage.getItem(FAV_KEY) || "[]"));
-      } catch {}
-      function saveFav() {
+      // serve で開いたときは★をサーバーに保存し、PC とスマホで共有する。
+      let fav = new Set(DATA.favorites || []);
+      if (!DATA.server)
         try {
-          localStorage.setItem(FAV_KEY, JSON.stringify([...fav]));
+          fav = new Set(JSON.parse(localStorage.getItem(FAV_KEY) || "[]"));
         } catch {}
+      function saveFav() {
+        if (!DATA.server)
+          try {
+            localStorage.setItem(FAV_KEY, JSON.stringify([...fav]));
+          } catch {}
         updateCounts();
+      }
+      async function post(path, body) {
+        const r = await fetch(path, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+          keepalive: true,
+        });
+        const result = await r.json();
+        if (!r.ok) throw new Error(result.error);
+        return result;
+      }
+      // 続けて押しても順番どおりに保存されるように、1件ずつ送る。
+      let favQueue = Promise.resolve();
+      function setFav(key, on) {
+        on ? fav.add(key) : fav.delete(key);
+        saveFav();
+        if (!DATA.server) return;
+        favQueue = favQueue
+          .then(() => post("/api/favorite", { key, on }))
+          .catch((e) => {
+            on ? fav.delete(key) : fav.add(key);
+            updateCounts();
+            paintFavs();
+            toast(`★を保存できませんでした。（${esc(e.message)}）`, true);
+          });
+      }
+      function paintFavs() {
+        document
+          .querySelectorAll(".fav")
+          .forEach((b) => b.dispatchEvent(new Event("paint")));
       }
 
       let view = { type: "batch", id: DATA.batches[0]?.id };
@@ -750,11 +792,11 @@
           btn.setAttribute("aria-pressed", on);
         };
         btn.onclick = () => {
-          fav.has(c.key) ? fav.delete(c.key) : fav.add(c.key);
-          saveFav();
+          setFav(c.key, !fav.has(c.key));
           paint();
           if ($("fFav").checked || view.type === "list") render();
         };
+        btn.addEventListener("paint", paint);
         paint();
         return card;
       }
@@ -874,8 +916,7 @@
         main.append(intro);
         intro.querySelector("#clearFav")?.addEventListener("click", () => {
           if (confirm("プロジェクト生成リストを空にしますか？")) {
-            fav.clear();
-            saveFav();
+            [...fav].forEach((k) => setFav(k, false));
             render();
           }
         });
@@ -904,8 +945,7 @@
           box.className = "intro";
           box.innerHTML = `<p class="warn">カタログに見つからない曲がリストに残っています（バッチが削除された可能性）。</p><p class="meta">${lost.map(esc).join("<br>")}</p><button class="small">見つからない曲をリストから外す</button>`;
           box.querySelector("button").onclick = () => {
-            lost.forEach((k) => fav.delete(k));
-            saveFav();
+            lost.forEach((k) => setFav(k, false));
             render();
           };
           main.append(box);
@@ -921,6 +961,7 @@
       function pathRow(label, abs) {
         const row = document.createElement("div");
         row.className = "pathrow";
+        row.hidden = !abs; // スマホなど別の端末にはPCのパスを渡さない
         row.innerHTML = `<span class="what"><b>${esc(label)}</b><code title="${esc(abs)}">‎${esc(abs)}</code></span><button class="small">パスをコピー</button>`;
         row.querySelector("button").onclick = () => copyText(abs, label);
         return row;
@@ -1156,6 +1197,20 @@
           .join(" / ");
         const next =
           "<br><b>generate-projects.bat</b>（macOS / Linux は generate-projects.sh）を実行すると REAPER プロジェクトを作れます。";
+        if (DATA.server) {
+          try {
+            await favQueue;
+            const r = await post("/api/project-list", { profiles, batch: batchId });
+            toast(
+              `${scope}${r.count} 曲 × ${esc(labels)} を data/project-lists/latest.json に保存しました（控え：${esc(r.file)}）。${next}`,
+              false,
+              9000,
+            );
+          } catch (e) {
+            toast(`保存できませんでした。（${esc(e.message)}）`, true, 7000);
+          }
+          return;
+        }
         if ("showDirectoryPicker" in window) {
           try {
             const dir = await projectListsDir(forcePick);
@@ -1267,6 +1322,18 @@
       getHandle().then((h) => {
         if (h) $("saveHint").textContent = "保存先：data/project-lists/";
       });
+      // 別の端末で付けた★を、画面に戻ってきたときに反映する（再生は止めない）。
+      if (DATA.server)
+        document.addEventListener("visibilitychange", async () => {
+          if (document.hidden) return;
+          await favQueue;
+          try {
+            const r = await (await fetch("/api/favorites")).json();
+            fav = new Set(r.favorites);
+            updateCounts();
+            paintFavs();
+          } catch {}
+        });
       readHash();
       updateCounts();
       render();

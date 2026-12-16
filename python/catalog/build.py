@@ -91,7 +91,15 @@ def build() -> Path:
     Raises:
         RuntimeError: If the catalog template has no unique data placeholder.
     """
-    payload = json.dumps(data(), ensure_ascii=False).replace("</", "<\\/")
+    html = render_html(data())
+    settings.LIBRARY.mkdir(exist_ok=True)
+    OUTPUT.write_text(html, encoding="utf-8")
+    return OUTPUT
+
+
+def render_html(content: dict) -> str:
+    """Render fresh data for both file and HTTP catalogs."""
+    payload = json.dumps(content, ensure_ascii=False).replace("</", "<\\/")
     html = (Path(__file__).with_name("catalog.html")).read_text(
         encoding="utf-8"
     )
@@ -99,6 +107,4 @@ def build() -> Path:
     html, count = PLACEHOLDER.subn(lambda _: payload, html)
     if count != 1:
         raise RuntimeError("catalog.html にデータの差し込み位置がありません")
-    settings.LIBRARY.mkdir(exist_ok=True)
-    OUTPUT.write_text(html, encoding="utf-8")
-    return OUTPUT
+    return html

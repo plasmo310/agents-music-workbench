@@ -5,6 +5,7 @@ ROOT/                   ← このファイル（python/settings.py）の1つ上
   data/                 作業データ（Git の管理対象外）
     library/            作曲バッチと試聴カタログ
     project-lists/      プロジェクト生成リスト
+    reviews/            serve で付けた★
     projects/           REAPERプロジェクト
   .agents/skills/       スキルの正本（.claude/skills/ は案内のみ）
   python/               このコード
@@ -23,6 +24,7 @@ DATA = ROOT / "data"
 LIBRARY = DATA / "library"
 PROJECT_LISTS = DATA / "project-lists"
 PROJECTS = DATA / "projects"
+REVIEWS = DATA / "reviews"
 SKILLS = ROOT / ".agents" / "skills"
 CLAUDE_SKILLS = ROOT / ".claude" / "skills"
 LUA_DIR = PYTHON_DIR / "reaper" / "lua"

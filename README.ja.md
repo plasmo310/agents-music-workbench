@@ -84,6 +84,9 @@ data/library/index.html   ← ブラウザで直接開く（サーバー不要�
 
 <img src="docs/readme/04_manual_tab.png" width="600" style="max-width: 100%; height: auto;" alt="音素材カタログのバッチタブ">
 
+**スマホでも聴く・★を共有する場合**は、ファイルを直接開く代わりに `python python/cli.py serve` を実行し、http://127.0.0.1:6020/ を開きます。画面は同じで、★が `data/reviews/favorites.json` に保存され、フォルダ選択なしでリストを保存できます（初回は `latest.json` の曲に★が付きます）。
+`--remote` を付けると、Tailscale につないだ自分の端末から HTTPS（8445番）で開けます。終了は Ctrl+C です。
+
 - 気に入った曲の **「☆ リストに追加」** を押します。★は全バッチ共通で、ブラウザに保存されます。
   - 「音符データなし」と表示される曲は音声だけの素材のため、REAPER プロジェクトにはできません（試聴・WAV保存のみ）。
 
@@ -147,7 +150,10 @@ python python/cli.py project all                    # 既定の ReaSynth で生�
 | --------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
 | `python python/cli.py new-batch <名前> [--example]`                               | 作曲バッチの雛形を作る                                                        |
 | `python python/cli.py render <バッチID> [--force]`                                | WAV・MIDI・一覧データを書き出し、カタログを更新                               |
+| `python python/cli.py check <バッチID>` | 似た旋律・ドラムの使い回し・音の谷を調べる |
 | `python python/cli.py catalog`                                                    | カタログ（`data/library/index.html`）を作り直す                               |
+| `python python/cli.py serve [--remote]` | カタログをサーバーで開く（★を端末間で共有） |
+| `python python/cli.py favorites [--batch ID] [--json]` | ★を付けた曲と傾向を表示 |
 | `python python/cli.py project-list [--file PATH]`                                 | 最新のプロジェクト生成リストを表示                                            |
 | `python python/cli.py project all [--profiles ...] [--name 名前] [--stage pilot]` | リストから REAPER プロジェクトを生成                                          |
 | `python python/cli.py project build [<ジョブID>] [--force]`                       | 生成の再開・続行（制作済みの曲は飛ばす）                                      |

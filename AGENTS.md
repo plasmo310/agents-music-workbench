@@ -15,7 +15,10 @@
 ```
 python python/cli.py new-batch <名前> [--example]   作曲バッチの雛形
 python python/cli.py render <バッチID> [--force]      書き出し＋カタログ更新
+python python/cli.py check <バッチID>                  似た旋律・ドラムの使い回し・音の谷を調べる
 python python/cli.py catalog                          カタログだけ作り直す
+python python/cli.py serve [--remote]                 カタログをサーバーで開く（★を端末間で共有。Ctrl+Cで停止）
+python python/cli.py favorites [--batch ID] [--json]  ★を付けた曲と傾向（次の作曲の前に読む）
 python python/cli.py project-list [--file PATH]       最新のプロジェクト生成リストを表示
 python python/cli.py project all [--profiles ...]     リスト → REAPERプロジェクト（prepare + build）
 python python/cli.py project build [<ジョブID>] [--stage pilot] [--force]   制作の再開・続行
@@ -38,6 +41,7 @@ Python 3.10 以上と numpy が必要。`python` で numpy が読めない環境
 | `examples/` | 作曲バッチの見本 | 管理 |
 | `data/library/` | 作曲バッチと試聴カタログ（生成物） | 対象外 |
 | `data/project-lists/` | プロジェクト生成リスト（カタログから保存） | 対象外 |
+| `data/reviews/` | serve で付けた★ | 対象外 |
 | `data/projects/` | REAPER プロジェクト一式（生成物） | 対象外 |
 | `_reference/` | 以前の試作。生成物は `data/library/`・`data/projects/` に取り込み済み（`import_to_library.py`）。参照のみ | 対象外 |
 

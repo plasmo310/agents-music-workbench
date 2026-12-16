@@ -54,9 +54,23 @@ BATCH = {
 `pulse`(25%) `pulse12`(12.5%) `square` `triangle` `saw` `brass` `bass` `fm` `ep` `piano`
 `bell` `chipbell` `glass` `vibes` `marimba` `pluck` `chippluck` `guitar` `clav` `wood`
 `flute` `chipflute` `organ` `pad` `strings` `softchip` `chirp` `boing` `bubble` `metal` `ring`
-打楽器：`kick` `snare` `hat` `tom` `clap` `noise`
+`pwm`（太さが動くパルス） `gbwave`（ゲームボーイ風の階段波） `supersaw`（重ねたノコギリ波） `fmbass` `fmbrass` `fmlead`（FM音源風）
+打楽器：`kick` `snare` `hat` `tom` `clap` `noise` `chipkick`（重く沈むキック） `ohat`（オープンハイハット） `crash` `ride` `rim`
+（`crash` は1.5〜3秒、`ohat` `ride` は0.2〜0.4秒ほどの長さを `dur` に取る）
 
 プレビューは簡易シンセによる近似。REAPER版では音源プロファイルが役割と voice から音色を作り直す。
+
+## fx（プレビューの効果・任意）
+
+`Cue(fx={...})` で指定する。試聴用WAVだけに効き、MIDI と REAPER 版には影響しない。
+
+```python
+fx={
+    'vibrato': {'parts': ['Lead'], 'depth': 0.2, 'rate': 5.5, 'delay': 0.18},   # 半音単位・Hz・秒
+    'echo': {'parts': ['Lead', 'Arp'], 'beats': 0.75, 'gain': 0.35, 'repeats': 2},
+    'pump': {'parts': ['Pad', 'Bass'], 'depth': 0.5, 'beats': 1},               # 拍の頭で沈める（4つ打ち向け）
+}
+```
 
 ## Scale（音階の補助）
 

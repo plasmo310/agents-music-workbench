@@ -11,16 +11,19 @@ description: BGM・ジングル・効果音などの候補曲を作曲し、試�
 
 ## 手順
 
+0. **前回の選曲を読む**：`python python/cli.py favorites` で★の付いた曲と傾向を読み、設計に活かす。旋律は写さない。
 1. **依頼を整理する**：用途（会話BGM・まとめ・ジングル・見出しSE など）、尺・ループの要否、候補数、雰囲気、シリーズ分け（例：レトロ版／自由版）、差し替え先。足りない情報は、推測で進めてよい範囲は仮定を明示し、候補数や用途が曖昧なときだけ確認する。
+   - テーマだけの依頼（「夏祭りのテーマで」など）でも作れる。書かれていない条件は、ループBGM・8曲・30〜60秒とし、テーマから場面・曲調・拍子・編成を8通りに振り分ける。置いた仮定は報告に書く。
 2. **設計する**：
    - [music-composition-skills](https://github.com/jtydhr88/music-composition-skills) が使える場合は、そのワークフロー（ARR-SPEC：調・テンポ・セクション・コード進行・編成・エネルギー曲線）で候補ごとの設計を作る。スキルの一覧は環境のスキル一覧で確認する。
    - 使えない場合は [references/composition-guide.md](references/composition-guide.md) の指針で設計する。
    - 設計の要約は `BATCH['spec']` に残す（カタログの「依頼内容・設計メモ」に表示される）。
 3. **バッチを作る**：`python python/cli.py new-batch <名前>` → `data/library/<日付-名前>/compose.py` ができる。
-4. **compose.py を書く**：API は [references/score-api.md](references/score-api.md)。`BATCH` に依頼文（`request`）・使用エージェント名（`agent`、例 "Claude Code" / "Codex"）・カテゴリを記録し、`cues()` で `Cue` のリストを返す。
+4. **compose.py を書く**：曲は短い記譜 [references/notation.md](references/notation.md) で書くのが早い。SE や細かい制御は [references/score-api.md](references/score-api.md)。`BATCH` に依頼文（`request`）・使用エージェント名（`agent`、例 "Claude Code" / "Codex"）・カテゴリを記録し、`cues()` で `Cue` のリストを返す。
 5. **書き出す**：`python python/cli.py render <バッチID>`。WAV/MIDI/manifest/verification を出力し、カタログも更新される。
    - エラーや `注意`（移調・テンポ違いだけの重複など）が出たら compose.py を直して `--force` で書き出し直す。
-6. **報告する**：候補の一覧（ID・曲名・狙い）と `data/library/index.html` を案内し、「気に入った曲に★を付けて『全タブの★を保存』（そのバッチだけなら『このタブの★を保存』）→『最新のリストでREAPERプロジェクトを生成して』と伝えてください」と伝える。
+6. **点検する**：`python python/cli.py check <バッチID>`。似た旋律（過去のバッチとも比べる）・同じドラムの型・長い音の谷が出たら、意図したもの以外は書き分けて書き出し直す。
+7. **報告する**：候補の一覧（ID・曲名・狙い）と `data/library/index.html` を案内し、「気に入った曲に★を付けて『全タブの★を保存』（そのバッチだけなら『このタブの★を保存』）→『最新のリストでREAPERプロジェクトを生成して』と伝えてください」と伝える。スマホでも聴く場合は `python python/cli.py serve --remote` を起動して URL を伝える。
 
 ## 改訂の依頼
 
